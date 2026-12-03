@@ -1,0 +1,85 @@
+name: Sync VIA upstream
+
+on:
+  schedule:
+    - cron: '23 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: via-upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.event.repository.fork && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.merge.outputs.changed }}
+      base: ${{ steps.merge.outputs.base }}
+      upstream: ${{ steps.merge.outputs.upstream }}
+      tree: ${{ steps.merge.outputs.tree }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Merge upstream for validation
+        id: merge
+        run: |
+          git fetch --no-tags https://github.com/the-via/app.git refs/heads/main
+          base=$(git rev-parse HEAD)
+          upstream=$(git rev-parse FETCH_HEAD)
+          if git merge-base --is-ancestor "$upstream" "$base"; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "VIA is already up to date." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if ! git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' merge --no-edit "$upstream"; then
+            echo "::error::Upstream merge failed. Resolve the conflict locally and rerun validation."
+            git diff --name-only --diff-filter=U
+            exit 1
+          fi
+          {
+            echo "changed=true"
+            echo "base=$base"
+            echo "upstream=$upstream"
+            echo "tree=$(git rev-parse 'HEAD^{tree}')"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.merge.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        with:
+          node-version: '22'
+      - uses: oven-sh/setup-bun@v2
+        if: steps.merge.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        with:
+          bun-version: '1.4.5'
+      - name: Check Chinese UI and build
+        if: steps.merge.outputs.changed == 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          bun install --frozen-lockfile
+          node scripts/check-compact-zh.mjs
+          bun run build
+
+  publish:
+    needs: validate
+    if: needs.validate.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.validate.outputs.base }}
+          fetch-depth: 0
+      - name: Push the validated merge
+        env:
+          UPSTREAM: ${{ needs.validate.outputs.upstream }}
+          VALIDATED_TREE: ${{ needs.validate.outputs.tree }}
+        run: |
+          git fetch --no-tags https://github.com/the-via/app.git refs/heads/main
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' merge --no-edit "$UPSTREAM"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$VALIDATED_TREE"
+          git push origin HEAD:refs/heads/main

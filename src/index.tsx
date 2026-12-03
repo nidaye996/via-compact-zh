@@ -13,13 +13,20 @@ import i18n from 'i18next';
 import {initReactI18next} from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import resourcesToBackend from 'i18next-resources-to-backend';
+import compactChinese from './locales/zh-compact.json';
 
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
-  .use(resourcesToBackend((lng: string) => import(`./locales/${lng}.json`)))
+  .use(
+    resourcesToBackend(async (lng: string) => {
+      const {default: messages} = await import(`./locales/${lng}.json`);
+      return lng === 'zh' ? {...messages, ...compactChinese} : messages;
+    }),
+  )
   .init({
     fallbackLng: 'en',
+    load: 'languageOnly',
     debug: false,
     interpolation: {
       escapeValue: false,

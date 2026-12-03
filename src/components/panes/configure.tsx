@@ -13,7 +13,7 @@ import {
   VIADefinitionV2,
   VIADefinitionV3,
 } from '@the-via/reader';
-import {Grid, Row, IconContainer, MenuCell, ConfigureFlexCell} from './grid';
+import {Grid, IconContainer, MenuCell, ConfigureFlexCell} from './grid';
 import * as Keycode from './configure-panes/keycode';
 import * as Lighting from './configure-panes/lighting';
 import * as Macros from './configure-panes/macros';
@@ -45,7 +45,35 @@ import {getRenderMode, getSelectedTheme} from 'src/store/settingsSlice';
 import {useTranslation} from 'react-i18next';
 
 const MenuContainer = styled.div`
-  padding: 15px 10px 20px 10px;
+  padding: 6px;
+`;
+
+const ConfigureMenuButton = styled.button<{$selected: boolean}>`
+  display: block;
+  border: 0;
+  border-radius: 6px;
+  margin: 0 0 4px;
+  padding: 6px 2px;
+  color: ${(props) =>
+    props.$selected ? 'var(--color_label-highlighted)' : 'var(--color_label)'};
+  background-color: ${(props) =>
+    props.$selected ? 'var(--bg_control)' : 'transparent'};
+  cursor: pointer;
+
+  svg {
+    height: 18px;
+    vertical-align: middle;
+  }
+
+  .tooltip {
+    opacity: 0;
+    transform: translateX(-5px) scale(0.6);
+  }
+
+  &:is(:hover, :focus-visible) .tooltip {
+    opacity: 1;
+    transform: scale(1);
+  }
 `;
 
 const BadgeRow = styled.div`
@@ -65,6 +93,12 @@ const BadgeRow = styled.div`
 
   pointer-events: none;
   white-space: nowrap;
+
+  @media (max-width: 600px) {
+    top: 34px;
+    right: 8px;
+    gap: 4px;
+  }
 `;
 
 const Rows = [
@@ -289,21 +323,24 @@ const ConfigureGrid = () => {
         </div>
       </ConfigureFlexCell>
 
-      <Grid style={{pointerEvents: 'none'}}>
+      <Grid className="compact-configure-grid" style={{pointerEvents: 'none'}}>
         <MenuCell style={{pointerEvents: 'all'}}>
           <MenuContainer>
             {(KeyboardRows || []).map(
               ({Icon, Title}: {Icon: any; Title: string}, idx: number) => (
-                <Row
+                <ConfigureMenuButton
+                  type="button"
                   key={idx}
                   onClick={(_) => setRow(idx)}
                   $selected={selectedRow === idx}
+                  aria-label={t(Title)}
+                  aria-pressed={selectedRow === idx}
                 >
                   <IconContainer>
                     <Icon />
                     <MenuTooltip>{t(Title)}</MenuTooltip>
                   </IconContainer>
-                </Row>
+                </ConfigureMenuButton>
               ),
             )}
           </MenuContainer>

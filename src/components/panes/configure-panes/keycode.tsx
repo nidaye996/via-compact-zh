@@ -81,6 +81,7 @@ const Keycode = styled(Button)<{disabled: boolean}>`
 const KeycodeContent = styled.div`
   text-overflow: ellipsis;
   overflow: hidden;
+  overflow-wrap: anywhere;
 `;
 
 const CustomKeycode = styled(Button)`
@@ -233,7 +234,6 @@ export const KeycodePane: FC = () => {
   };
 
   const renderCategories = () => {
-    const {t} = useTranslation();
     return (
       <MenuContainer>
         {getEnabledMenus().map(({id, label}) => (
@@ -299,15 +299,23 @@ export const KeycodePane: FC = () => {
     const lutEntry = keycodeLUT && code ? keycodeLUT[code] : undefined;
     const name = lutEntry ? lutEntry.name : keycode.name;
     const title = lutEntry?.title ?? keycode.title;
+    // Single-letter and symbol legends are literal keys (e.g. S is not seconds).
+    const displayName = name.length > 1
+      ? t(name, {keySeparator: false, nsSeparator: false})
+      : name;
+    const description = title
+      ? t(title, {keySeparator: false, nsSeparator: false})
+      : displayName;
     return (
       <Keycode
         key={code}
         disabled={!keycodeInMaster(code, basicKeyToByte) && code != 'text'}
         onClick={() => handleClick(code, index)}
-        onMouseOver={() => setMouseOverDesc(title ? `${code}: ${title}` : code)}
+        title={`${description} (${code})`}
+        onMouseOver={() => setMouseOverDesc(`${code}: ${description}`)}
         onMouseOut={() => setMouseOverDesc(null)}
       >
-        <KeycodeContent>{name}</KeycodeContent>
+        <KeycodeContent>{displayName}</KeycodeContent>
       </Keycode>
     );
   };
@@ -320,7 +328,7 @@ export const KeycodePane: FC = () => {
         onMouseOver={() => setMouseOverDesc(t('Enter any QMK Keycode'))}
         onMouseOut={() => setMouseOverDesc(null)}
       >
-        Any
+        {t('Any')}
       </CustomKeycode>
     );
   };

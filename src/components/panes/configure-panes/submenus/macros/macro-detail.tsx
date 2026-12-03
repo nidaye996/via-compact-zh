@@ -98,7 +98,7 @@ const printBytesUsed = (bytesUsed: number, bufferSize: number) => {
   const {t} = useTranslation();
   const units = ['Bytes', 'kB', 'MB', 'GB'];
   const scale = Math.floor(Math.log10(bufferSize) / 3);
-  const suffix = units[scale];
+  const suffix = t(units[scale]);
   const denominator = scale === 0 ? 1 : Math.pow(1000, scale);
   const convertedBytesUsed = bytesUsed / denominator;
   const convertedBufferSize = bufferSize / denominator;

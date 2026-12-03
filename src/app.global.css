@@ -186,6 +186,32 @@ html[data-theme-family='nord'] a {
   flex-direction: column;
   height: 100%;
 }
+
+.compact-keyboard-preview {
+  flex: 0 0 auto;
+  height: clamp(140px, 39vh, 320px);
+  height: clamp(140px, 39dvh, 320px);
+}
+
+@media (max-height: 440px) {
+  .compact-keyboard-preview {
+    height: 35vh;
+    height: 35dvh;
+  }
+}
+
+.compact-configure-grid {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.compact-configure-grid > div {
+  min-height: 0;
+}
+
+.compact-configure-grid :is(button, [tabindex]):focus-visible {
+  outline: 2px solid var(--color_accent);
+  outline-offset: 2px;
+}
 @font-face {
   font-family: GothamRoundedBold;
   src: url(/fonts/GothamRoundedBold_21016.ttf) format('opentype');

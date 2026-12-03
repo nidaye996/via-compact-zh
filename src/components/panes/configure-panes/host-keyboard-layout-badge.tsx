@@ -8,6 +8,7 @@ import {
   updateHostKeyboardLayout,
 } from 'src/store/settingsSlice';
 import {keymapExtras} from 'src/utils/keymap-extras';
+import {useTranslation} from 'react-i18next';
 
 const Container = styled.div`
   position: relative;
@@ -106,6 +107,7 @@ const layoutOptions = Object.entries(keymapExtras).map(([key, value]) => ({
 }));
 
 export const HostKeyboardLayoutBadge = () => {
+  const {t} = useTranslation();
   const dispatch = useAppDispatch();
   const hostKeyboardLayout = useAppSelector(getHostKeyboardLayout);
   const [showList, setShowList] = useState(false);
@@ -116,7 +118,7 @@ export const HostKeyboardLayoutBadge = () => {
   return (
     <Container>
       <LayoutTitle onClick={() => setShowList(!showList)}>
-        {currentLabel}
+        {t(currentLabel)}
 
         <FontAwesomeIcon
           icon={faAngleDown}
@@ -140,7 +142,7 @@ export const HostKeyboardLayoutBadge = () => {
               setShowList(false);
             }}
           >
-            {label}
+            {t(label)}
           </LayoutButton>
         ))}
       </LayoutList>

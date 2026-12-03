@@ -4,6 +4,7 @@ import styled from 'styled-components';
 import {VIALogo} from '../icons/via';
 import {CategoryMenuTooltip} from '../inputs/tooltip';
 import {CategoryIconContainer} from '../panes/grid';
+import {useTranslation} from 'react-i18next';
 
 const ExternalLinkContainer = styled.span`
   position: absolute;
@@ -12,12 +13,14 @@ const ExternalLinkContainer = styled.span`
   gap: 1em;
 `;
 
-export const ExternalLinks = () => (
+export const ExternalLinks = () => {
+  const {t} = useTranslation();
+  return (
   <ExternalLinkContainer>
     <a href="https://caniusevia.com/" target="_blank">
       <CategoryIconContainer>
         <VIALogo height="25px" fill="currentColor" />
-        <CategoryMenuTooltip>Firmware + Docs</CategoryMenuTooltip>
+        <CategoryMenuTooltip>{t('Firmware + Docs')}</CategoryMenuTooltip>
       </CategoryIconContainer>
     </a>
     <a href="https://discord.gg/NStTR5YaPB" target="_blank">
@@ -33,4 +36,5 @@ export const ExternalLinks = () => (
       </CategoryIconContainer>
     </a>
   </ExternalLinkContainer>
-);
+  );
+};

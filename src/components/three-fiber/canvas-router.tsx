@@ -123,8 +123,9 @@ export const NonSuspenseCanvasRouter = () => {
   return (
     <>
       <div
+        className={path === '/' && !showLoader ? 'compact-keyboard-preview' : undefined}
         style={{
-          height: 500,
+          height: path === '/' && !showLoader ? undefined : 500,
           width: '100%',
           top: 0,
           transform: hideCanvasScene

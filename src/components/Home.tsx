@@ -200,15 +200,13 @@ export const Home: React.FC<HomeProps> = (props) => {
         <UsbErrorIcon>❌</UsbErrorIcon>
         <UsbErrorHeading>{t('USB Detection Error')}</UsbErrorHeading>
         <p>
-          Looks like there was a problem getting USB detection working. Right
-          now, we only support{' '}
+          {t('Looks like there was a problem getting USB detection working. Right now, we only support browsers that have WebHID enabled, so make sure yours is compatible before trying again.')}{' '}
           <UsbErrorWebHIDLink
             href="https://caniuse.com/?search=webhid"
             target="_blank"
           >
-            browsers that have WebHID enabled
+            {t('WebHID browser compatibility')}
           </UsbErrorWebHIDLink>
-          , so make sure yours is compatible before trying again.
         </p>
       </UsbError>
     </ErrorHome>

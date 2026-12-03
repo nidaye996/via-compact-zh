@@ -20,6 +20,7 @@ export const ConfigureBasePane = styled(Pane)`
   align-items: center;
   justify-content: space-evenly;
   background: transparent;
+  min-height: 0;
   pointer-events: none;
   z-index: 3;
 `;
