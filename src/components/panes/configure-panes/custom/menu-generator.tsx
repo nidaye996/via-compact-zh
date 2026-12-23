@@ -1,10 +1,5 @@
 import {FontAwesomeIcon} from '@fortawesome/react-fontawesome';
-import {
-  faDisplay,
-  faHeadphones,
-  faLightbulb,
-  faMicrochip,
-} from '@fortawesome/free-solid-svg-icons';
+import {getCustomMenuIcon} from '../../../icons/menu-icon-registry';
 import React, {useState} from 'react';
 import styled from 'styled-components';
 import {
@@ -60,7 +55,7 @@ type Props = {
 function isItem(
   elem: VIAMenu | VIAItem | VIAItemSlice | VIASubmenu | VIASubmenuSlice,
 ): boolean {
-  return 'type' in elem;
+  return 'type' in elem || typeof elem.content === 'string';
 }
 
 function isSlice(
@@ -319,36 +314,14 @@ export function menuLabeler(menus: any, prefix: string = ''): any {
   );
 }
 
-const iconKeywords = [
-  {
-    icon: faLightbulb,
-    keywords: ['light', 'rgb'],
-  },
-  {
-    icon: faHeadphones,
-    keywords: ['audio', 'sound'],
-  },
-  {
-    icon: faDisplay,
-    keywords: ['display', 'oled', 'lcd'],
-  },
-];
-
-const getIconFromLabel = (menu: VIAMenu) => {
-  const label = menu.label.toLowerCase();
-  const defaultIcon = {icon: faMicrochip};
-  return (
-    iconKeywords.find((icon) =>
-      icon.keywords.some((keyword) => label.includes(keyword)),
-    ) || defaultIcon
-  ).icon;
-};
-
 export const makeCustomMenu = (menu: VIAMenu, idx: number) => {
   return {
     Title: menu.label,
-    // Allow icon to be configurable
-    Icon: () => <FontAwesomeIcon icon={getIconFromLabel(menu)} />,
+    Icon: () => (
+      <FontAwesomeIcon
+        icon={getCustomMenuIcon(menu.label, menu.icon)}
+      />
+    ),
     Pane: (props: any) => (
       <Pane {...props} key={`${menu.label}-${idx}`} viaMenu={menu} />
     ),

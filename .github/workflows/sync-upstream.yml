@@ -38,8 +38,24 @@ jobs:
             exit 0
           fi
           if ! git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' merge --no-edit "$upstream"; then
-            echo "::error::Upstream merge failed. Resolve the conflict locally and rerun validation."
-            git diff --name-only --diff-filter=U
+            conflicts=$(git diff --name-only --diff-filter=U)
+            if [ -z "$conflicts" ]; then
+              echo "::error::Upstream merge failed without file conflicts."
+              exit 1
+            fi
+            {
+              echo "### Upstream sync blocked by merge conflicts"
+              echo "Main was not changed. Resolve these files before the next sync."
+              echo
+              printf '    %s\n' "$conflicts"
+            } >> "$GITHUB_STEP_SUMMARY"
+            git merge --abort
+            if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+              echo "::warning::Upstream merge conflicts; skipping this scheduled update without publishing."
+              echo "changed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::Upstream merge conflicts. Resolve locally and rerun validation."
             exit 1
           fi
           {

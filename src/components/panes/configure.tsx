@@ -40,9 +40,9 @@ import {getIsMacroFeatureSupported} from 'src/store/macrosSlice';
 import {getConnectedDevices, getSupportedIds} from 'src/store/devicesSlice';
 import {isElectron} from 'src/utils/running-context';
 import {useAppDispatch} from 'src/store/hooks';
-import {MenuTooltip} from '../inputs/tooltip';
 import {getRenderMode, getSelectedTheme} from 'src/store/settingsSlice';
 import {useTranslation} from 'react-i18next';
+import {MenuTooltip} from '../inputs/tooltip';
 
 const MenuContainer = styled.div`
   padding: 6px;
@@ -236,7 +236,11 @@ const Loader: React.FC<{
       {<ChippyLoader theme={theme} progress={loadProgress || null} />}
 
       {(showButton || noConnectedDevices) && !noSupportedIds && !isElectron ? (
-        <AccentButtonLarge onClick={() => dispatch(reloadConnectedDevices())}>
+        <AccentButtonLarge
+          onClick={() =>
+            dispatch(reloadConnectedDevices({requestAuthorization: true}))
+          }
+        >
           {t('Authorize device')}
           <FontAwesomeIcon style={{marginLeft: '10px'}} icon={faPlus} />
         </AccentButtonLarge>
@@ -331,7 +335,7 @@ const ConfigureGrid = () => {
                 <ConfigureMenuButton
                   type="button"
                   key={idx}
-                  onClick={(_) => setRow(idx)}
+                  onClick={() => setRow(idx)}
                   $selected={selectedRow === idx}
                   aria-label={t(Title)}
                   aria-pressed={selectedRow === idx}

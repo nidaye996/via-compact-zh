@@ -27,6 +27,8 @@ i18n
   .init({
     fallbackLng: 'en',
     load: 'languageOnly',
+    keySeparator: false,
+    nsSeparator: false,
     debug: false,
     interpolation: {
       escapeValue: false,

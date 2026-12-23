@@ -28,7 +28,7 @@ bun run preview --host localhost --port 4173 --strictPort
 
 ## 跟进上游
 
-仓库的 **Sync VIA upstream** 工作流每天检查 `the-via/app:main`，也可在 Actions 手动运行。上游有新提交时，先在临时环境合并，执行简体中文检查和生产构建，再用普通快进推送更新本仓库。如果合并、检查或推送失败，工作流会报错并保留上一次通过的版本。遇到冲突时应在本地解决，并运行 `node scripts/check-compact-zh.mjs` 和 `bun run build` 后提交。
+仓库的 **Sync VIA upstream** 工作流每天检查 `the-via/app:main`，也可在 Actions 手动运行。上游有新提交时，先在临时环境合并，执行简体中文检查和生产构建，再用普通快进推送更新本仓库。定时同步遇到文件合并冲突时，会在运行摘要中明确列出冲突并跳过更新，保留上一次通过的版本，避免每天重复发送失败通知；手动运行仍会报错，其他合并错误、检查或推送失败也仍会报错。遇到冲突时应在本地解决，并运行 `node scripts/check-compact-zh.mjs` 和 `bun run build` 后提交。
 
 上游代码和本项目均按 [GPL-3.0](LICENSE) 发布。
 
@@ -54,7 +54,7 @@ Please follow our [Specification documentation](https://www.caniusevia.com/docs/
 
 ## Local development setup
 
-Start by cloning [`the-via/keyboards`](github.com/the-via/keyboards) then install dependencies with `npm install` and finally `npm run build`. You should see
+Start by cloning [`the-via/keyboards`](https://github.com/the-via/keyboards.git) then install dependencies with `npm install` and finally `npm run build`. You should see
 the output folder `dist`. This should be copied or symlinked to our repo's `public/definitions` folder.
 
 ```bash

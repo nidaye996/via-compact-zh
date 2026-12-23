@@ -1,4 +1,5 @@
 {
+  "DFU / Pi BOOTSEL": "DFU / Pi BOOTSEL 模式",
   "Any": "任意键码",
   "Enter any QMK Keycode": "输入任意 QMK 键码",
   "Backlight": "键盘背光",
